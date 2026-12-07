@@ -4,10 +4,11 @@
  * Run once:  php install.php   (or visit /install.php in the browser)
  * Idempotent: drops and recreates the database.
  */
-$dbHost = '127.0.0.1';
-$dbUser = 'root';
-$dbPass = '';
-$dbName = 'aurea_estates';
+$dbHost = getenv('DB_HOST') ?: '127.0.0.1';
+$dbPort = getenv('DB_PORT') ?: '3306';
+$dbUser = getenv('DB_USER') ?: 'root';
+$dbPass = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
+$dbName = getenv('DB_NAME') ?: 'aurea_estates';
 
 $isCli = (php_sapi_name() === 'cli');
 $lockFile = __DIR__ . '/database/installed.lock';
@@ -23,7 +24,7 @@ function out($m){ global $isCli; echo $isCli ? $m."\n" : $m."<br>"; @flush(); }
 if(!$isCli) echo '<pre style="font:13px monospace;padding:20px">';
 
 try {
-    $pdo = new PDO("mysql:host=$dbHost;charset=utf8mb4", $dbUser, $dbPass, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+    $pdo = new PDO("mysql:host=$dbHost;port=$dbPort;charset=utf8mb4", $dbUser, $dbPass, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
     out("[+] Connected to MySQL");
     $pdo->exec("DROP DATABASE IF EXISTS `$dbName`");
     $pdo->exec("CREATE DATABASE `$dbName` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");

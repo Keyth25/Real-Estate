@@ -1,0 +1,12 @@
+# Render Blueprint — deploys the all-in-one Docker image (Apache+PHP+MariaDB).
+# Dashboard -> New -> Blueprint -> point at this repo. Or create a Web Service
+# manually with "Docker" runtime; the Dockerfile works either way.
+services:
+  - type: web
+    name: threestack
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DB_PASS
+        generateValue: true
