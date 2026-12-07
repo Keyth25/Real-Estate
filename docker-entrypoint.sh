@@ -49,8 +49,13 @@ SQL
     TABLES="$(ROOT_SQL -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB_NAME}'")"
     if [ "${TABLES:-0}" -eq 0 ]; then
         echo "[entrypoint] Empty database — running installer/seeder..."
-        rm -f /var/www/html/database/installed.lock
-        (cd /var/www/html && php install.php --force)
+        # --force bypasses installed.lock (which stays in place to block browser re-installs).
+        # On failure, drop the DB so the next container start reseeds cleanly.
+        if ! (cd /var/www/html && php install.php --force); then
+            echo "[entrypoint] Seeding failed — dropping '${DB_NAME}' for clean retry." >&2
+            ROOT_SQL -e "DROP DATABASE IF EXISTS \`${DB_NAME}\`" || true
+            exit 1
+        fi
     else
         echo "[entrypoint] Database '${DB_NAME}' already has ${TABLES} tables — skipping seed."
     fi

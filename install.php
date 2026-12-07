@@ -240,7 +240,7 @@ try {
     $iq->execute(['Grace Pascual','grace.pascual@email.com','+63 917 555 0204','Property viewing follow-up',8,2,'Thank you for the Tagaytay viewing. Could we get the updated lot plan and title copy?','Resolved',date('Y-m-d H:i:s',strtotime('-4 days'))]);
     out("[+] Sample inquiries created");
 
-    $pdo->exec("INSERT INTO notifications (role_target,title,message,type,link) VALUES ('admin','Welcome to threestack's,'System installed successfully. 14 properties, 6 consultants seeded.','success','admin/index.php')");
+    $pdo->exec("INSERT INTO notifications (role_target,title,message,type,link) VALUES ('admin','Welcome to threestack\'s','System installed successfully. 14 properties, 6 consultants seeded.','success','admin/index.php')");
 
     file_put_contents($lockFile, date('c'));
     out("\n[DONE] Installation complete.");
